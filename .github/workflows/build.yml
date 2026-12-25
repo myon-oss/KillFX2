@@ -1,0 +1,15 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  asi:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvarsall.bat" x86
+          cl /nologo /O2 /MT /EHsc /LD KillFX.cpp /Fe:KillFX.asi /link user32.lib advapi32.lib winmm.lib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KillFX
+          path: KillFX.asi
